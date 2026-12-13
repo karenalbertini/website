@@ -18,7 +18,16 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const found = ["/", "/index.html"].includes(request.url);
+  const { pathname } = new URL(request.url, "http://localhost");
+
+  // One URL for the homepage, so search engines don't see "/" and "/index.html" as duplicates
+  if (pathname === "/index.html") {
+    response.writeHead(301, { Location: "/" });
+    response.end();
+    return;
+  }
+
+  const found = pathname === "/";
 
   try {
     const page = await readFile(found ? indexPath : notFoundPath);
